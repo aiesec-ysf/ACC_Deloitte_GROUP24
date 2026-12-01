@@ -142,6 +142,32 @@ textarea:focus{outline:none;border-color:var(--green)}
 .fleet .ax{position:absolute;left:0;right:0;top:30px;height:4px;background:#dde2d8;border-radius:4px}
 .fleet .mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:12px;font-weight:700;white-space:nowrap}
 .fleet .mk::after{content:"";display:block;width:14px;height:14px;border-radius:50%;margin:4px auto 0;border:3px solid #fff;box-shadow:0 0 0 1px #ccd;background:var(--green)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;border:0;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;text-align:left;cursor:pointer;font:inherit;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.05);min-height:72px}
+.opt b{display:block;font-size:15px}
+.opt:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.bot{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--lime);display:grid;place-items:center;flex:none;font:800 11px "Open Sans"}
+.bot .msg{margin:0;max-width:82%}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9aa596;margin:0 2px;animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.dg{background:#fff;border:1.5px solid var(--lime);border-radius:16px;padding:14px;margin:0 0 10px 36px}
+.call{position:absolute;inset:0;background:#0a0f0b;color:#fff;display:flex;flex-direction:column;z-index:5}
+.ctop{position:absolute;top:0;left:0;right:0;padding:18px 20px;display:flex;justify-content:space-between;gap:10px;font:600 14px "Open Sans";z-index:2;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.tech{flex:1;position:relative;overflow:hidden}
+.tech>svg{position:absolute;inset:0;width:100%;height:100%}
+.self{position:absolute;right:14px;top:58px;width:96px;height:132px;border-radius:14px;overflow:hidden;background:#24302a;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;color:#9fb39a}
+.self video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cap{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(0,0,0,.65);border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px}
+.ctl{display:flex;justify-content:center;gap:18px;padding:16px 0 28px;flex:none}
+.ctl button{width:56px;height:56px;border-radius:50%;border:0;background:#2a332c;color:#fff;cursor:pointer;display:grid;place-items:center}
+.ctl button.off{background:#fff;color:#111}
+.ctl .end{background:#d93a2b}
+.ctl button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.toast{z-index:6}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:100px;margin:12px 0 4px}
+.wk div{background:var(--lime);border-radius:6px 6px 2px 2px;min-height:4px}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:11px;color:#bfd6b5;text-align:center}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;margin:0 auto}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:440px){.phone{width:100%;height:760px;border-radius:0;padding:0;box-shadow:none;background:none}.scr{border-radius:22px}.ch{grid-template-columns:96px minmax(0,1fr) 44px}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}.toast{transition:none}}
@@ -166,7 +192,7 @@ textarea:focus{outline:none;border-color:var(--green)}
 </div>
 <script>
 {
-const S={v:'app',scr:'home',hist:[],pts:1240,km:1486,student:true,issue:'Brakes',desc:'Rear brake squeaks and feels soft when I pull the lever.',photo:null,cart:{},redeem:false,steps:[false,false,false,false,false],rating:0,chat:[],shopTab:'bike',shop:null,care:false,strava:true,lastOrder:null};
+const S={v:'app',scr:'home',hist:[],pts:1240,km:1412,bot:{msgs:[],node:null,typing:false},call:{st:'pre',sec:0,cam:false,mic:true,cap:0,slot:'Today 16:30'},crating:0,syncing:false,student:true,issue:'Brakes',desc:'Rear brake squeaks and feels soft when I pull the lever.',photo:null,cart:{},redeem:false,steps:[false,false,false,false,false],rating:0,chat:[],shopTab:'bike',shop:null,care:false,strava:false,lastOrder:null};
 const I={
 bike:'<svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="5.5"/><circle cx="27" cy="15" r="5.5"/><path d="M7 15l6-9h9l5 9M13 6l4 9h-10M20 3h4M16 6l-1-3h-3"/></svg>',
 home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -193,8 +219,44 @@ ess:{n:'Student Essentials',d:'Helmet, lock and lights',p:89,was:109,k:'bundle'}
 urb:{n:'Urban Commuter',d:'Waterproof bag, phone holder, carry strap',p:99,was:121,k:'bundle'},
 bag:{n:'Fold carry bag',d:'Take it on the train',p:39,k:'acc'},
 light:{n:'USB light set',d:'Front and rear',p:29,k:'acc'},
-grip:{n:'Colour grips',d:'Lime, black or forest',p:15,k:'acc'}
+grip:{n:'Colour grips',d:'Lime, black or forest',p:15,k:'acc'},
+cable:{n:'Brake cable kit',d:'Inner cable and end caps',p:9.9,k:'part'},
+chainnew:{n:'Replacement chain',d:'Fits Fold 7 · with quick link',p:24.9,k:'part'},
+chaintool:{n:'Chain checker and link pliers',d:'Tools for this repair',p:12.5,k:'part'},
+levers:{n:'Tyre levers',d:'Set of 3',p:4.9,k:'part'},
+patch:{n:'Patch kit',d:'Glueless patches',p:6.9,k:'part'},
+sealant:{n:'Tyre sealant',d:'Seals small leaks',p:12.9,k:'part'},
+pump:{n:'Mini pump',d:'Fits the carry bag',p:19.9,k:'acc'},
+grease:{n:'Hinge grease',d:'Smooth folding',p:7.5,k:'part'}
 };
+const D={
+pads:{n:'Worn rear brake pads',c:87,df:'Easy',tm:'15 min',why:'Squeaking and a soft lever usually mean the pads are below 1.5 mm.',kit:['pads','hex'],up:'chain',guide:true},
+align:{n:'Brake caliper out of line',c:81,df:'Easy',tm:'5 min',why:'A rubbing pad usually means the caliper shifted after a knock.',kit:[],up:'hex'},
+cable:{n:'Stretched brake cable',c:78,df:'Medium',tm:'20 min',why:'A lever that reaches the handlebar means the cable has stretched.',kit:['cable'],up:'pads',safe:false},
+chainwear:{n:'Worn chain',c:84,df:'Medium',tm:'20 min',why:'Skipping under load is the classic sign of a stretched chain.',kit:['chainnew','chaintool'],up:'chain'},
+chaincare:{n:'Dry, dirty chain',c:90,df:'Easy',tm:'10 min',why:'A dry chain is noisy and wears out faster. Clean and lube fixes it.',kit:['chain'],up:'pump'},
+chainoff:{n:'Chain dropped off',c:76,df:'Easy',tm:'5 min',why:'Usually from folding with the chain under tension. Refit it and check its wear.',kit:[],up:'chain'},
+puncture:{n:'Inner tube puncture',c:92,df:'Easy',tm:'20 min',why:'A tyre that goes flat within minutes has a puncture.',kit:['tube','levers'],up:'pump'},
+slowleak:{n:'Slow leak',c:74,df:'Easy',tm:'10 min',why:'Losing air over days points to a tiny hole or a valve issue.',kit:['patch','sealant'],up:'pump'},
+hinge:{n:'Loose folding hinge',c:83,df:'Medium',tm:'15 min',why:'Frame wobble usually means the hinge clamp needs adjusting or replacing.',kit:['hinge','hex'],up:'grease',safe:false},
+hingeclean:{n:'Dry hinge mechanism',c:80,df:'Easy',tm:'5 min',why:'Clicking when folding is usually dirt or a dry hinge pin.',kit:['grease'],up:'bag'},
+lights:{n:'Light battery or connector',c:70,df:'Easy',tm:'5 min',why:'Most light issues are a flat battery or a loose connector.',kit:['light'],up:'bag'}
+};
+const T={
+start:{q:'Hi Lena, I’m VeloBot, VeloNorth’s AI mechanic. What’s going on with your Fold 7? Pick one or describe it in your own words.',o:[['Brakes','brakes'],['Chain or gears','chain'],['Flat or soft tyre','tyre'],['Folding hinge','hinge'],['Lights','lights'],['A strange noise','noise']]},
+brakes:{q:'When you pull the brake lever, what happens?',o:[['It squeaks and feels soft','=pads'],['The wheel rubs on a pad','=align'],['The lever touches the handlebar','=cable']]},
+chain:{q:'What do you notice?',o:[['It skips when I pedal hard','=chainwear'],['It’s noisy or looks dry','=chaincare'],['The chain fell off','=chainoff']]},
+tyre:{q:'How fast does it lose air?',o:[['Flat within minutes','=puncture'],['Soft after a few days','=slowleak']]},
+hinge:{q:'Where do you feel it?',o:[['The frame wobbles when riding','=hinge'],['The hinge clicks when folding','=hingeclean']]},
+lights:{q:'What’s happening with the lights?',o:[['They won’t switch on','=lights'],['They flicker','=lights']]},
+noise:{q:'When do you hear it?',o:[['When braking','=pads'],['When pedalling','=chaincare'],['Over bumps','=hinge']]},
+unk:{q:'I’m not sure yet. Which area is closest? You can also show it to a technician on a video call.',o:[['Brakes','brakes'],['Chain or gears','chain'],['Tyres','tyre'],['Folding hinge','hinge'],['Video call a technician','>video']]}
+};
+const KW=[[/brak|squeak|stop|lever|pad/i,'brakes'],[/chain|gear|skip|pedal/i,'chain'],[/flat|tyre|tire|punct|air|pressure/i,'tyre'],[/hinge|fold|wobbl|frame/i,'hinge'],[/light|lamp/i,'lights'],[/nois|click|rattl|creak|sound/i,'noise']];
+const CAP=['Hi Lena, I’m Joris. I can see your VeloBot chat and your bike history.','Can you point the camera at the rear brake caliper?','Thanks. The pads look fine, but the cable has stretched a little.','Turn the barrel adjuster on the lever two turns anticlockwise.','Now squeeze the lever. Does it feel firmer?','Great, solved without a visit. I’ll add a cable kit to your cart for later.'];
+const TECH='<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22362a"/><stop offset="1" stop-color="#101a13"/></linearGradient></defs><rect width="200" height="300" fill="url(#wg)"/><rect y="200" width="200" height="100" fill="#0c140f"/><circle cx="158" cy="78" r="30" fill="none" stroke="#2f4a36" stroke-width="6"/><circle cx="158" cy="78" r="5" fill="#2f4a36"/><path d="M20 60h40M20 76h28" stroke="#2f4a36" stroke-width="5" stroke-linecap="round"/><path d="M36 300c0-62 28-96 64-96s64 34 64 96z" fill="#26890D"/><path d="M84 204h32l-16 22z" fill="#1b6b0a"/><rect x="89" y="168" width="22" height="40" rx="6" fill="#c99a7a"/><circle cx="100" cy="140" r="38" fill="#d9a988"/><path d="M62 136c0-28 17-44 38-44s38 16 38 44c-9-13-22-18-38-18s-29 5-38 18z" fill="#3a2a20"/><circle cx="86" cy="142" r="3.5" fill="#2a1c14"/><circle cx="114" cy="142" r="3.5" fill="#2a1c14"/><path d="M90 160c6 5 14 5 20 0" stroke="#8a5a40" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 250h60" stroke="#86BC25" stroke-width="7" stroke-linecap="round"/></svg>';
+let stream=null,callT=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const SHOPS=[
 {n:'Station Bike Point',a:'Gent-Sint-Pieters station',d:'0.4 km',r:['Test ride','Parts','Certified repair'],x:58,y:68},
 {n:'Fietsatelier Noord',a:'Dampoort',d:'1.8 km',r:['Certified repair','Parts'],x:74,y:26},
@@ -215,15 +277,28 @@ shop:{t:'Shop',p:['b'],w:'Parts recommended for the rider’s own model, plus bu
 cart:{t:'Cart and checkout',p:['b'],w:'Verified student pricing, VeloPoints redemption and free shipping on repair kits.'},
 order:{t:'Order confirmed',p:['b'],w:'Every purchase earns points, which pull the rider back into the app.'},
 points:{t:'VeloPoints and referrals',p:['d','b'],w:'Referral codes for riders and campus ambassadors turn satisfied riders into the 18–30 acquisition channel.'},
-garage:{t:'My Garage',p:['b','s'],w:'Bike profile, service history, Strava mileage and the Care Plan: after-sales becomes recurring revenue.'}
+garage:{t:'My Garage',p:['b','s'],w:'Bike profile, service history, Strava mileage and the Care Plan: after-sales becomes recurring revenue.'},
+bot:{t:'VeloBot AI mechanic',p:['s','b'],w:'A guided AI chat diagnoses the issue in a few taps, then turns the answer into a Solution Kit plus a “riders also add” suggestion. Every diagnosis is a parts sale and a technician visit avoided.'},
+video:{t:'Video call with a technician',p:['s'],w:'Remote triage before any visit. The technician already sees the VeloBot chat and bike history, guides the fix on camera and sends the right parts. A visit only happens when video can’t solve it.'},
+vsum:{t:'Call summary',p:['s','b'],w:'Every remote fix is a technician visit avoided, the KPI the fleet reduction depends on, and it ends with a parts recommendation.'},
+strava:{t:'Strava connection',p:['d','s'],w:'Strava replaces manual mileage, so maintenance alerts follow real riding. Commute challenges and CO₂ stats keep 18–30 riders engaged without building a separate fitness network.'},
+stravaAuth:{t:'Authorize Strava',p:['d'],w:'A one-time, read-only permission. In the live app this step happens on Strava’s own authorization page.'}
 };
 const TAG={d:['t-d','Marketing | Discover'],b:['t-b','Commerce | Buy'],s:['t-s','Service | Support']};
-const JUMP=['home','mechanic','result','guide','help','map','shop','cart','points','garage'];
+const JUMP=['home','strava','bot','video','mechanic','result','guide','help','map','shop','cart','points','garage'];
 const eur=v=>'€'+v.toFixed(2).replace('.',',');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 let toastT;
-function go(s,noHist){if(!noHist&&S.scr!==s)S.hist.push(S.scr);S.scr=s;render();const b=document.querySelector('#scr .body');if(b)b.scrollTop=0}
+function stopCall(){clearInterval(callT);callT=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}S.call.cam=false}
+function go(s,noHist){if(S.call.st!=='pre'&&S.call.st!=='end'&&s!=='video'){stopCall();S.call.st='pre'}if(s==='bot'&&!S.bot.msgs.length){S.bot.msgs.push({f:'bot',t:T.start.q,o:T.start.o});S.bot.node='start'}if(!noHist&&S.scr!==s)S.hist.push(S.scr);S.scr=s;render()}
+function botSay(node,text){S.bot.typing=true;render();setTimeout(()=>{S.bot.typing=false;const n=T[node];S.bot.msgs.push({f:'bot',t:text||n.q,o:n.o});S.bot.node=node;if(S.scr==='bot')render()},700)}
+function botDiag(k){S.bot.typing=true;render();setTimeout(()=>{S.bot.typing=false;S.bot.msgs.push({f:'bot',t:'Here’s what I think it is:'});S.bot.msgs.push({f:'diag',k});S.bot.node=null;if(S.scr==='bot')render()},900)}
+function botRoute(label,val){S.bot.msgs.push({f:'me',t:label});if(val[0]==='=')botDiag(val.slice(1));else if(val[0]==='>'){render();setTimeout(()=>go(val.slice(1)),300)}else botSay(val)}
+function botText(v){S.bot.msgs.forEach(m=>m.o=null);S.bot.msgs.push({f:'me',t:v});const hit=KW.find(k=>k[0].test(v));const topic=hit?hit[1]:'unk';if(S.bot.node&&topic===S.bot.node&&T[topic])botSay(topic,'Got it. Which of these is closest?');else botSay(topic)}
+function dcard(k){const d=D[k];const tot=d.kit.reduce((a,x)=>a+P[x].p,0);return `<div class="dg"><div class="row sp"><span class="pill">${d.c}% match</span><span class="m">${d.df} · ${d.tm}</span></div><h3 style="font-size:17px;margin-top:6px">${d.n}</h3><p class="m" style="margin:2px 0 8px">${d.why}</p>${d.safe===false?'<p class="pill w" style="white-space:normal;margin:0 0 8px">Safety part: we recommend a quick video check with a technician</p>':''}${d.kit.length?d.kit.map(x=>`<div class="row sp" style="font-size:14px;padding:3px 0"><span>${P[x].n}</span><b class="pr">${eur(P[x].p)}</b></div>`).join('')+`<button class="btn" style="margin-top:8px" data-a="botkit" data-k="${k}">Add Solution Kit · ${eur(tot)}</button>`:'<p style="margin:0 0 4px;font-weight:700">No parts needed: a free fix</p>'}${d.up?`<div class="row sp" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span style="font-size:13px"><span class="m">Riders also add</span><br><b>${P[d.up].n}</b> · ${eur(P[d.up].p)}</span><button class="btn sm gh" data-a="add" data-k="${d.up}">Add</button></div>`:''}<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm gh" data-a="${d.guide?'go':'vidguide'}" data-s="guide">Repair guide</button><button class="btn sm ${d.safe===false?'':'gh'}" data-a="go" data-s="video">Video call</button></div></div>`}
+function startCall(){S.call={...S.call,st:'conn',sec:0,cap:0,mic:true};render();setTimeout(()=>{if(S.call.st!=='conn')return;S.call.st='live';render();callT=setInterval(()=>{S.call.sec++;const c=$('ct');if(c)c.textContent=fmt(S.call.sec);if(S.call.sec%4===0&&S.call.cap<CAP.length-1){S.call.cap++;const p=$('cap');if(p)p.textContent='Joris: '+CAP[S.call.cap]}},1000)},1600)}
+async function toggleCam(){if(S.call.cam){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}S.call.cam=false;render();return}try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});S.call.cam=true;render()}catch(_){toast('Camera not available here, showing your avatar')}}
 function back(){S.scr=S.hist.pop()||'home';render()}
 function toast(m){const t=$('toast');if(!t)return;t.innerHTML=I.check+'<span>'+esc(m)+'</span>';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 function add(k,q=1){S.cart[k]=(S.cart[k]||0)+q;if(S.cart[k]<=0)delete S.cart[k]}
@@ -234,9 +309,10 @@ const V={
 home:()=>`<div class="hd"><div class="logo">${I.bike}VeloNorth</div><span class="pill">${I.star.replace('<svg','<svg width="12" height="12"')} ${S.pts.toLocaleString('en')} pts</span></div>
 <p style="margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.2">Hi Lena, ready to ride?</p>
 <div class="card dark"><div class="row sp"><div><div class="m">My bike</div><h3 style="font-size:18px">VeloNorth Fold 7 · Forest</h3></div><div style="width:58px;height:38px;color:var(--lime)">${I.bike}</div></div>
-<div class="row sp" style="margin:12px 0 6px"><span class="m">${S.km.toLocaleString('en')} km ridden</span><span class="m">brake check at 1,500 km</span></div><div class="bar"><span style="width:${Math.min(100,S.km/1500*100)}%"></span></div>
+<div class="row sp" style="margin:12px 0 6px"><span class="m">${S.km.toLocaleString('en')} km ridden${S.strava?' · Strava':''}</span><span class="m">brake check at 1,500 km</span></div><div class="bar"><span style="width:${Math.min(100,S.km/1500*100)}%"></span></div>
 <div class="row" style="margin-top:12px;gap:8px"><span class="pill w">Due soon</span><span style="font-size:14px">Rear brake check in ${Math.max(0,1500-S.km)} km</span></div>
-<button class="btn lime" style="margin-top:12px" data-a="go" data-s="mechanic">Check it with Virtual Mechanic</button></div>
+<button class="btn lime" style="margin-top:12px" data-a="go" data-s="bot">Ask VeloBot about it</button></div>
+${S.strava?'':`<div class="card"><div class="row sp"><div><h3>Connect Strava</h3><div class="m">Exact mileage for your maintenance alerts</div></div><button class="btn sm" data-a="go" data-s="strava">Connect</button></div></div>`}
 <div class="tiles">
 <button class="tile" data-a="go" data-s="mechanic"><span class="ic">${I.wrench}</span><span><b>Virtual Mechanic</b><br><span class="m">Diagnose with a photo</span></span></button>
 <button class="tile" data-a="go" data-s="shop"><span class="ic">${I.bag}</span><span><b>Parts and gear</b><br><span class="m">Picked for your bike</span></span></button>
@@ -247,6 +323,9 @@ home:()=>`<div class="hd"><div class="logo">${I.bike}VeloNorth</div><span class=
 <div class="sample">Sample rider data for the demo</div>`,
 mechanic:()=>`${hd('Virtual Mechanic')}
 <p class="m" style="margin:-6px 0 12px">Fold 7 · Forest · registered 14 Mar 2026</p>
+<button class="opt" data-a="go" data-s="bot"><span class="ic">${I.chat}</span><span style="flex:1"><b>Chat with VeloBot</b><span class="m">AI mechanic: describe it, get the fix and the parts</span></span></button>
+<button class="opt" data-a="go" data-s="video"><span class="ic">${I.vid}</span><span style="flex:1"><b>Video call a technician</b><span class="m">Online now · average wait 2 min</span></span></button>
+<p style="font-weight:700;margin:16px 0 8px">Or diagnose with a photo</p>
 <label class="f">What’s the issue about?</label>
 <div class="chips">${['Brakes','Chain and gears','Tyres','Folding hinge','Lights','Something else'].map(c=>`<button class="chip" aria-pressed="${S.issue===c}" data-a="issue" data-v="${c}">${c}</button>`).join('')}</div>
 <label class="f">Add a photo</label>
@@ -277,7 +356,7 @@ done:()=>`${hd('Nice work, Lena')}
 <button class="btn" data-a="home">Back to home</button>`,
 help:()=>`${hd('Get help')}
 <p class="m" style="margin:-6px 0 14px">We’ll get you riding again through the quickest route.</p>
-${[['Self-repair guide','Done: brake pads guide opened',I.wrench,null,true],['Chat with a mechanic','Typical reply in 5 minutes · free',I.chat,'chat'],['Video call','15-minute slot today · free',I.vid,'video'],['Partner repair shop','Nearest: Station Bike Point, 0.4 km',I.pin,'map'],['Mobile technician','For complex or structural repairs, after remote triage',I.van,'tech']].map((t,i)=>`<div class="card tier ${t[4]?'off':''}"><span class="n">${t[4]?I.check:i+1}</span><div style="flex:1"><h3>${t[0]}</h3><div class="m">${t[1]}</div>${t[3]?`<button class="btn sm ${i===4?'gh':''}" style="margin-top:10px" data-a="${t[3]==='chat'||t[3]==='map'?'go':'book'}" data-s="${t[3]}">${i===1?'Start chat':i===2?'Book a call':i===3?'See on map':'Request a visit'}</button>`:''}</div></div>`).join('')}`,
+${[['Self-repair guide','Done: brake pads guide opened',I.wrench,null,true],['Chat with a mechanic','Typical reply in 5 minutes · free',I.chat,'chat'],['Video call','15-minute slot today · free',I.vid,'video'],['Partner repair shop','Nearest: Station Bike Point, 0.4 km',I.pin,'map'],['Mobile technician','For complex or structural repairs, after remote triage',I.van,'tech']].map((t,i)=>`<div class="card tier ${t[4]?'off':''}"><span class="n">${t[4]?I.check:i+1}</span><div style="flex:1"><h3>${t[0]}</h3><div class="m">${t[1]}</div>${t[3]?`<button class="btn sm ${i===4?'gh':''}" style="margin-top:10px" data-a="${t[3]==='tech'?'book':'go'}" data-s="${t[3]}">${i===1?'Start chat':i===2?'Book a call':i===3?'See on map':'Request a visit'}</button>`:''}</div></div>`).join('')}`,
 chat:()=>`${hd('Mechanic chat','<span class="pill">Online</span>')}${S.chat.map(m=>`<div class="msg ${m[0]}">${esc(m[1])}</div>`).join('')}`,
 map:()=>`${hd('Partner shops')}
 <div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 40 C20 30 35 55 55 45 S85 20 105 30" stroke="#b8d4e6" stroke-width="7" fill="none"/><path d="M10 -5 L30 105 M-5 75 L105 60 M70 -5 L60 105" stroke="#fff" stroke-width="3"/><path d="M-5 15 L105 10" stroke="#fff" stroke-width="2"/></svg>
@@ -302,19 +381,60 @@ points:()=>`${hd('VeloPoints')}
 <div class="card"><h3>Invite friends, both get 500 pts</h3><div class="row" style="gap:8px;margin-top:8px"><div style="flex:1;border:1.5px dashed #b9c4b2;border-radius:12px;padding:10px 12px;font:700 16px 'Open Sans';letter-spacing:.04em">LENA-GENT-25</div><button class="btn sm" data-a="copy">Copy</button></div><div class="m" style="margin-top:8px">3 friends joined · 1 pending</div></div>
 <div class="card"><h3>Ways to earn</h3>${[['Buy a part or accessory','1 pt per €1'],['Finish a self-repair','+50'],['Refer a friend','+500'],['Post a #FoldAndGo ride','+100']].map(r=>`<div class="li"><span style="flex:1">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
 <div class="card"><h3>Rewards</h3>${[['€10 off parts',1000],['Free carry bag',2500],['€100 off your next bike',5000]].map(r=>`<div class="li"><span style="flex:1">${r[0]}</span><span class="pill ${S.pts>=r[1]?'':'w'}">${r[1].toLocaleString('en')} pts</span></div>`).join('')}</div>`,
+bot:()=>{const ms=S.bot.msgs,last=ms.length-1;return `${hd('VeloBot','<button class="btn sm gh" data-a="botreset">Restart</button>')}
+<p class="m" style="margin:-6px 0 12px">AI mechanic · knows your Fold 7 and its service history</p>
+${ms.map((m,i)=>m.f==='me'?`<div class="msg me">${esc(m.t)}</div>`:m.f==='diag'?dcard(m.k):`<div class="bot"><span class="av">VB</span><div class="msg them">${esc(m.t)}</div></div>${i===last&&m.o&&!S.bot.typing?`<div class="chips" style="margin-left:36px">${m.o.map((o,j)=>`<button class="chip" data-a="pick" data-j="${j}">${o[0]}</button>`).join('')}</div>`:''}`).join('')}
+${S.bot.typing?'<div class="bot"><span class="av">VB</span><div class="msg them typing" aria-label="VeloBot is typing"><span></span><span></span><span></span></div></div>':''}`},
+video:()=>`${hd('Video call')}
+<div class="card dark"><div class="row"><div style="width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none;position:relative">${TECH}</div><div><h3 style="margin:0">Joris · VeloNorth technician</h3><div class="m">Online now · average wait 2 min</div></div></div>
+<p style="margin:12px 0;font-size:14px">Joris will see your VeloBot chat and bike history, so you don’t have to explain twice.</p>
+<button class="btn lime" data-a="call">${I.vid.replace('<svg','<svg width="20" height="20"')} Call now</button></div>
+<div class="card"><h3>Or book a slot</h3><div class="chips" style="margin:8px 0 10px">${['Today 16:30','Today 17:15','Tomorrow 09:00','Tomorrow 12:30'].map(s=>`<button class="chip" aria-pressed="${S.call.slot===s}" data-a="slot" data-v="${s}">${s}</button>`).join('')}</div><button class="btn gh" data-a="bookslot">Book ${esc(S.call.slot)}</button></div>
+<div class="card"><div class="row sp"><span style="font-size:14px">Free for every rider · priority for Care Plan members</span><span class="pill">15 min</span></div></div>`,
+vsum:()=>`${hd('Call summary')}
+<div class="card dark" style="text-align:center;padding:22px"><div style="color:var(--lime);display:grid;place-items:center">${I.check.replace(/16/g,'40')}</div><h3 style="font-size:20px;margin-top:6px">Solved remotely</h3><div class="m">${fmt(S.call.sec)} call · technician visit avoided</div></div>
+<div class="card"><h3>Joris’s notes</h3><p class="m" style="margin:0">Brake cable stretched. Adjusted the barrel by two turns. Replace the cable within about 500 km.</p></div>
+<div class="card"><h3>Recommended for you</h3>${item('cable')}</div>
+<div class="card"><h3>How was your call?</h3><div class="stars" role="group" aria-label="Call rating">${[1,2,3,4,5].map(n=>`<button class="${n<=S.crating?'on':''}" data-a="crate" data-n="${n}" aria-label="${n} star${n>1?'s':''}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg></button>`).join('')}</div></div>
+${S.care?'':'<div class="card"><h3>Skip the queue next time</h3><div class="m" style="margin-bottom:10px">Care Plan members get priority video calls and 20% off parts.</div><button class="btn gh" data-a="go" data-s="garage">See Care Plan</button></div>'}
+<button class="btn" data-a="home">Back to home</button>`,
+strava:()=>S.syncing?`${hd('Strava')}<div class="spin" role="status" aria-label="Importing rides"></div><p style="text-align:center;font-weight:700;margin:0">Importing your rides…</p><p class="m" style="text-align:center">Matching them to your Fold 7</p>`:!S.strava?`${hd('Strava')}
+<div class="card dark"><h3 style="font-size:20px">Connect Strava</h3><p style="margin:4px 0 12px;font-size:14px">Sync your rides automatically. No more guessing your mileage.</p>
+${['Real mileage drives your maintenance alerts','Ride stats and CO₂ saved','Weekly commute challenges for VeloPoints'].map(t=>`<div class="row" style="gap:8px;margin:6px 0;font-size:14px"><span style="color:var(--lime)">${I.check}</span>${t}</div>`).join('')}
+<button class="btn lime" style="margin-top:12px" data-a="go" data-s="stravaAuth">Connect Strava</button></div>
+<p class="m">VeloNorth only reads your activities. You can disconnect at any time.</p>`:`${hd('Strava','<span class="pill">Connected</span>')}
+<div class="card dark"><div class="row sp"><div><div class="m">This week</div><div class="big" style="color:var(--lime)">62 km</div></div><div style="text-align:right"><div class="m">Rides</div><b>9</b></div></div>
+<div class="wk" aria-hidden="true">${[8,12,0,10,14,6,12].map(v=>`<div style="height:${v/14*100}%"></div>`).join('')}</div><div class="wkl"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>
+<div class="card"><h3>Maintenance forecast</h3><p class="m" style="margin:0 0 10px">At your pace (about 62 km a week), your rear brake check is due in about 2 days.</p><button class="btn" data-a="go" data-s="bot">Check brakes with VeloBot</button></div>
+<div class="card"><div class="row sp"><h3>Commute challenge</h3><span class="pill">+150 pts</span></div><div class="m" style="margin-bottom:8px">Ride 80 km this week · 62 km done</div><div class="bar"><span style="width:77%"></span></div></div>
+<div class="card"><h3>Recent rides</h3>${[['Train + bike · Gent-Sint-Pieters → office','6.2 km','Today'],['Campus loop','4.8 km','Yesterday'],['Antwerpen-Centraal → Zuid','3.9 km','Mon']].map(r=>`<div class="li"><span style="flex:1;font-size:14px">${r[0]}<br><span class="m">${r[2]}</span></span><b class="pr">${r[1]}</b></div>`).join('')}</div>
+<div class="row" style="gap:12px;margin-bottom:12px"><div class="card" style="flex:1;margin:0"><div class="m">Total ridden</div><b>${S.km.toLocaleString('en')} km</b></div><div class="card" style="flex:1;margin:0"><div class="m">CO₂ saved</div><b>${Math.round(S.km*0.12)} kg</b></div></div>
+<button class="btn gh" data-a="stravaoff">Disconnect Strava</button>`,
+stravaAuth:()=>`${hd('Authorize')}
+<div class="card"><h3 style="font-size:18px">Allow VeloNorth to access your Strava account?</h3><p class="m">VeloNorth will be able to:</p>
+${['View your activities (read-only)','View your profile name'].map(t=>`<div class="row" style="gap:8px;margin:8px 0;font-size:14px"><span style="color:var(--green)">${I.check}</span>${t}</div>`).join('')}
+<p class="m">It can’t post, edit or delete anything.</p>
+<button class="btn" style="margin-top:6px" data-a="stravaok">Authorize</button><button class="btn gh" style="margin-top:10px" data-a="back">Cancel</button></div>
+<div class="sample">Simulated authorization for the demo</div>`,
 garage:()=>`${hd('My Garage')}
 <div class="card dark"><div class="row sp"><div><h3 style="font-size:18px">Fold 7 · Forest</h3><div class="m">Serial VN7-24-0193 · warranty to Mar 2028</div></div><div style="width:58px;height:38px;color:var(--lime)">${I.bike}</div></div>
 <div class="row" style="gap:20px;margin-top:12px"><div><div class="m">Ridden</div><b>${S.km.toLocaleString('en')} km</b></div><div><div class="m">CO₂ saved</div><b>${Math.round(S.km*0.12)} kg</b></div><div><div class="m">Train + bike trips</div><b>214</b></div></div></div>
-<div class="card"><div class="row sp"><div><h3>Strava</h3><div class="m">Mileage syncs automatically</div></div><input type="checkbox" data-a="strava" ${S.strava?'checked':''} aria-label="Strava sync" style="width:24px;height:24px;accent-color:var(--green)"></div></div>
+<div class="card"><div class="row sp"><div><h3>Strava</h3><div class="m">${S.strava?'Connected · mileage syncs automatically':'Not connected · mileage entered manually'}</div></div><button class="btn sm ${S.strava?'gh':''}" data-a="go" data-s="strava">${S.strava?'Open':'Connect'}</button></div></div>
 <div class="card"><div class="row sp"><h3>Care Plan</h3><span class="pill ${S.care?'':'w'}">${S.care?'Active':'Not active'}</span></div><div class="m" style="margin-bottom:10px">Yearly check-up at a partner shop, priority video support and 20% off parts. €59 a year.</div><button class="btn ${S.care?'gh':''}" data-a="care">${S.care?'Manage plan':'Start Care Plan'}</button></div>
 <div class="card"><h3>Service history</h3>${[[S.steps.every(Boolean)?'Rear brake pads · self-repair':'Rear brake check due','Today'],['Tyre puncture · Station Bike Point','Aug 2026'],['Gear tune · video call','May 2026'],['Bike registered','Mar 2026']].map(r=>`<div class="li"><span style="flex:1">${r[0]}</span><span class="m">${r[1]}</span></div>`).join('')}</div>`
 };
-function nav(){const it=[['home','Home',I.home],['mechanic','Mechanic',I.wrench],['shop','Shop',I.bag],['points','Points',I.star],['garage','Garage',I.gar]];const grp={analyzing:'mechanic',result:'mechanic',guide:'mechanic',done:'mechanic',help:'mechanic',chat:'mechanic',cart:'shop',order:'shop',map:'home'};const cur=grp[S.scr]||S.scr;return `<nav class="nav" aria-label="App">${it.map(n=>`<button data-a="nav" data-s="${n[0]}" ${cur===n[0]?'aria-current="page"':''}>${n[2]}${n[1]}</button>`).join('')}</nav>`}
+function nav(){const it=[['home','Home',I.home],['mechanic','Mechanic',I.wrench],['shop','Shop',I.bag],['points','Points',I.star],['garage','Garage',I.gar]];const grp={analyzing:'mechanic',result:'mechanic',guide:'mechanic',done:'mechanic',help:'mechanic',chat:'mechanic',bot:'mechanic',video:'mechanic',vsum:'mechanic',strava:'garage',stravaAuth:'garage',cart:'shop',order:'shop',map:'home'};const cur=grp[S.scr]||S.scr;return `<nav class="nav" aria-label="App">${it.map(n=>`<button data-a="nav" data-s="${n[0]}" ${cur===n[0]?'aria-current="page"':''}>${n[2]}${n[1]}</button>`).join('')}</nav>`}
 function render(){
   if(S.v==='hq'){$('left').innerHTML=hq();$('pp').innerHTML=ppHQ();return}
   if(!$('scr')){$('left').innerHTML='<div class="phone"><div class="scr" id="scr"></div></div>'}
-  const chatIn=S.scr==='chat'?`<form class="cin" id="cf"><input id="ci" placeholder="Type a message" aria-label="Message" autocomplete="off"><button class="btn sm" type="submit">Send</button></form>`:'';
-  $('scr').innerHTML=`<div class="sb"><span>9:41</span><i aria-hidden="true"></i></div><div class="body">${V[S.scr]()}</div>${chatIn}${nav()}<div class="toast" id="toast" role="status"></div>`;
+  const pb=document.querySelector('#scr .body');const keep=pb&&S._last===S.scr?pb.scrollTop:0;S._last=S.scr;
+  const fid=S.scr==='chat'?'cf':S.scr==='bot'?'bf':null;
+  const chatIn=fid?`<form class="cin" id="${fid}"><input id="ci" placeholder="${fid==='bf'?'Describe the problem…':'Type a message'}" aria-label="Message" autocomplete="off"><button class="btn sm" type="submit">Send</button></form>`:'';
+  const live=S.scr==='video'&&(S.call.st==='conn'||S.call.st==='live');
+  const callUI=live?`<div class="call"><div class="ctop"><span>Joris · VeloNorth technician</span><span id="ct">${S.call.st==='conn'?'Connecting…':fmt(S.call.sec)}</span></div><div class="tech">${TECH}<div class="self">${S.call.cam?'<video id="sv" autoplay muted playsinline></video>':'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>'}</div><div class="cap" id="cap">${S.call.st==='conn'?'Connecting you to Joris…':'Joris: '+CAP[S.call.cap]}</div></div><div class="ctl"><button data-a="mic" class="${S.call.mic?'':'off'}" aria-label="${S.call.mic?'Mute':'Unmute'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>${S.call.mic?'':'<path d="M3 3l18 18"/>'}</svg></button><button data-a="cam" class="${S.call.cam?'':'off'}" aria-label="${S.call.cam?'Turn camera off':'Turn camera on'}">${I.vid.replace('<svg','<svg width="24" height="24"')}</button><button class="end" data-a="endcall" aria-label="End call"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3.5-1.5v-2.5c-2-.7-4-.7-6 0V16l-3.5 1.5z"/></svg></button></div></div>`:'';
+  $('scr').innerHTML=`<div class="sb"><span>9:41</span><i aria-hidden="true"></i></div><div class="body">${V[S.scr]()}</div>${chatIn}${nav()}${callUI}<div class="toast" id="toast" role="status"></div>`;
+  const nb=document.querySelector('#scr .body');if(nb)nb.scrollTop=fid?nb.scrollHeight:keep;
+  if(S.call.cam&&stream){const v=$('sv');if(v)v.srcObject=stream}
   const m=SCR[S.scr];
   $('pp').innerHTML=`<div class="tags">${m.p.map(k=>`<span class="tag ${TAG[k][0]}">${TAG[k][1]}</span>`).join('')}</div><h2>${m.t}</h2><p class="why">${m.w}</p>
   <div class="flow"><h4>Jump to a screen</h4><div class="jump">${JUMP.map(k=>`<button data-a="jump" data-s="${k}" ${S.scr===k?'aria-current="true"':''}><i style="background:${SCR[k].p[0]==='d'?'var(--lime)':SCR[k].p[0]==='b'?'var(--green)':'#fff'}"></i>${SCR[k].t}</button>`).join('')}</div></div>
@@ -323,7 +443,7 @@ function render(){
 function ppHQ(){return `<div class="tags"><span class="tag t-s">Service | Support</span><span class="tag t-b">Commerce | Buy</span></div><h2>VeloNorth HQ</h2><p class="why">The same app feeds a management view. It tracks the one number the business case depends on, the share of issues solved without a technician, and shows when the fleet can safely shrink.</p><p class="why">Fault data per model goes back to product design, closing the feedback loop.</p>`}
 function hq(){const ch=[['Self-repair in app',41,'var(--lime)'],['Chat or video call',19,'#5fae3c'],['Partner shop',17,'var(--green)'],['Mobile technician',23,'#1d2b1a']];const f=[['Rear brake pads',31],['Chain wear',22],['Puncture',18],['Hinge clamp',9],['Lights',7]];
 return `<div class="hq"><div class="row sp" style="flex-wrap:wrap;gap:8px"><h2>Service deflection, last 30 days</h2><span class="pill w">Demo data</span></div>
-<div class="hqg"><div class="card"><div class="m">Solved without a technician</div><div class="big">77%</div><div class="m">about 25% needed to run with 30 technicians</div></div><div class="card"><div class="m">Active app riders</div><div class="big">6,420</div><div class="m">68% of registered bikes</div></div><div class="card"><div class="m">Solution Kits sold</div><div class="big">1,184</div><div class="m">avg. basket €27</div></div><div class="card"><div class="m">Service NPS</div><div class="big">+52</div><div class="m">after every repair</div></div></div>
+<div class="hqg"><div class="card"><div class="m">Solved without a technician</div><div class="big">77%</div><div class="m">about 25% needed to run with 30 technicians</div></div><div class="card"><div class="m">Active app riders</div><div class="big">6,420</div><div class="m">68% of registered bikes</div></div><div class="card"><div class="m">Solution Kits sold</div><div class="big">1,184</div><div class="m">avg. basket €27</div></div><div class="card"><div class="m">Service NPS</div><div class="big">+52</div><div class="m">after every repair</div></div><div class="card"><div class="m">Parts revenue via VeloBot</div><div class="big">€14.6k</div><div class="m">this month, incl. “riders also add”</div></div><div class="card"><div class="m">Video calls solved remotely</div><div class="big">71%</div><div class="m">no technician visit needed</div></div></div>
 <div class="two"><div class="card" style="margin:0"><h3>Where issues were solved</h3>${ch.map(c=>`<div class="ch"><span>${c[0]}</span><div class="bar"><span style="width:${c[1]}%;background:${c[2]}"></span></div><em>${c[1]}%</em></div>`).join('')}
 <h3 style="margin-top:16px">Technician fleet</h3><div class="fleet"><div class="ax"></div>${[[30,'Target 30'],[40,'Today 40']].map(m=>`<div class="mk" style="left:${(m[0]-28)/13*100}%">${m[1]}</div>`).join('')}<div style="position:absolute;top:44px;left:${3/13*100}%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#8a5a00;white-space:nowrap">Break-even 31</div></div>
 <div class="m">Fleet reduced in steps as deflection holds. Break-even for a 5-year payback is 31 technicians.</div></div>
@@ -351,6 +471,19 @@ document.addEventListener('click',e=>{
   else if(a==='book')toast(s==='video'?'Video call booked for 16:30 today':'Request sent. A technician will confirm after triage.');
   else if(a==='tour'){S.tour=true;render();toast('Test ride reserved for Saturday')}
   else if(a==='care'){S.care=!S.care;render();toast(S.care?'Care Plan started':'Care Plan paused')}
+  else if(a==='pick'){const m=S.bot.msgs[S.bot.msgs.length-1];if(!m||!m.o)return;const o=m.o[+b.dataset.j];m.o=null;botRoute(o[0],o[1])}
+  else if(a==='botkit'){D[b.dataset.k].kit.forEach(k=>add(k));render();toast('Solution Kit added to cart')}
+  else if(a==='botreset'){S.bot={msgs:[],node:null,typing:false};go('bot',true)}
+  else if(a==='vidguide')toast('The 3-minute video guide opens here');
+  else if(a==='call')startCall();
+  else if(a==='slot'){S.call.slot=b.dataset.v;render()}
+  else if(a==='bookslot')toast('Video call booked: '+S.call.slot);
+  else if(a==='mic'){S.call.mic=!S.call.mic;render()}
+  else if(a==='cam')toggleCam();
+  else if(a==='endcall'){stopCall();S.call.st='end';S.hist=['home','mechanic'];S.scr='vsum';render()}
+  else if(a==='crate'){S.crating=+b.dataset.n;render()}
+  else if(a==='stravaok'){S.syncing=true;S.hist=['home','garage'];S.scr='strava';render();setTimeout(()=>{S.syncing=false;S.strava=true;S.km=1486;if(S.scr==='strava')render();toast('9 rides imported · +74 km')},1500)}
+  else if(a==='stravaoff'){S.strava=false;render();toast('Strava disconnected')}
   else if(a==='copy'){try{navigator.clipboard.writeText('LENA-GENT-25').catch(()=>{})}catch(_){}toast('Referral code copied')}
 });
 document.addEventListener('change',e=>{
@@ -361,6 +494,7 @@ document.addEventListener('change',e=>{
   else if(t.id==='ph'&&t.files[0]){S.desc=$('desc').value;const r=new FileReader();r.onload=()=>{S.photo=r.result;render()};r.readAsDataURL(t.files[0])}
 });
 document.addEventListener('submit',e=>{
+  if(e.target.id==='bf'){e.preventDefault();const v=$('ci').value.trim();if(v&&!S.bot.typing)botText(v);return}
   if(e.target.id!=='cf')return;e.preventDefault();const v=$('ci').value.trim();if(!v)return;S.chat.push(['me',v]);render();
   setTimeout(()=>{S.chat.push(['them','Got it. If the lever still feels soft after new pads, the cable may need tension. Pop into Station Bike Point, no technician visit needed.']);if(S.scr==='chat')render();const b=document.querySelector('#scr .body');if(b)b.scrollTop=b.scrollHeight},900);
 });
