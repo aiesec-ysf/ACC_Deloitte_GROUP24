@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeloNorth App Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work demo for a case presentation, product-grade
+   IDEA a shipped mobile app held up on stage, presenter notes beside it
+   PICTURE the phone itself, live and clickable
+   COLOUR black stage with green glow (from the case deck), app in white and greys, VeloNorth greens
+   TYPE Open Sans throughout, extra-bold italic for section names like the deck
+   LAYOUT phone left, presenter panel right; stacked on narrow screens */
+:root{color-scheme:dark;--lime:#86BC25;--green:#26890D;--deep:#0E5A2A;--ink:#111;--mut:#5b5f5a;--line:#e3e6e1;--soft:#f3f5f1;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:16px/1.5 "Open Sans",system-ui,sans-serif;color:#eef2ea;background:#050605;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 70% at 95% 0%,rgba(134,188,37,.35),transparent 70%),radial-gradient(50% 60% at 20% 100%,rgba(38,137,13,.18),transparent 70%);pointer-events:none}
+.stage{position:relative;max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(16px,3vw);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.top h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:400;color:var(--lime)}
+.top p{margin:4px 0 0;color:#b8c0b4}
+.seg{display:flex;background:#1a1d19;border:1px solid #2c312a;border-radius:999px;padding:4px}
+.seg button{font:600 14px "Open Sans",sans-serif;border:0;background:none;color:#cfd6ca;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--lime);color:#0b1a05}
+.seg button:focus-visible,.pp button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* phone */
+.phone{width:390px;height:812px;border-radius:52px;background:#0d0f0c;padding:12px;box-shadow:0 0 0 1px #2e332b,0 30px 80px rgba(0,0,0,.6),0 0 120px rgba(134,188,37,.15);position:sticky;top:20px}
+.scr{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--soft);color:var(--ink);display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 6px;font:600 14px "Open Sans";color:var(--ink);flex:none}
+.sb i{display:inline-block;width:24px;height:11px;border:1.5px solid var(--ink);border-radius:3px;position:relative}
+.sb i::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:var(--ink);border-radius:1px}
+.body{flex:1;overflow-y:auto;padding:4px 18px 18px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 6px 18px}
+.nav button{border:0;background:none;font:600 11px "Open Sans";color:#6c706a;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:48px;cursor:pointer}
+.nav button[aria-current=page]{color:var(--green)}
+.nav svg{width:24px;height:24px}
+/* app atoms */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
+.hd h2{margin:0;font-size:24px;line-height:1.1;letter-spacing:-.01em}
+.back{border:0;background:#fff;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08);flex:none}
+.logo{display:flex;align-items:center;gap:6px;font:800 18px "Open Sans";color:var(--deep)}
+.logo svg{width:34px;height:22px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.dark{background:linear-gradient(140deg,#0f3d1f,#062211);color:#fff}
+.dark .m{color:#bfd6b5}
+.m{color:var(--mut);font-size:13px}
+h3{margin:0 0 4px;font-size:16px;line-height:1.3}
+.row{display:flex;align-items:center;gap:12px}
+.sp{justify-content:space-between}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--green);color:#fff;font:700 15px "Open Sans";cursor:pointer;padding:10px 16px}
+.btn.lime{background:var(--lime);color:#0b1a05}
+.btn.gh{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.sm{width:auto;min-height:40px;font-size:13px;border-radius:12px;padding:8px 14px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.back:focus-visible,.nav button:focus-visible,.chip:focus-visible,.tile:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{border:0;background:#fff;border-radius:18px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tile b{font-size:14px}
+.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#eef6e2;color:var(--green)}
+.ic svg{width:20px;height:20px}
+.bar{height:8px;border-radius:9px;background:#e6eae2;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--lime);border-radius:9px}
+.dark .bar{background:rgba(255,255,255,.18)}
+.pill{display:inline-flex;align-items:center;gap:4px;font:700 11px "Open Sans";padding:3px 8px;border-radius:999px;background:#eef6e2;color:var(--deep);white-space:nowrap}
+.pill.w{background:#fff3d6;color:#7a4b00}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 13px "Open Sans";cursor:pointer;min-height:40px;color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--green);background:#eef6e2;color:var(--deep)}
+label.f{display:block;font:600 13px "Open Sans";margin:0 0 6px}
+textarea{width:100%;font:16px "Open Sans";border:1.5px solid var(--line);border-radius:14px;padding:12px;resize:none;color:var(--ink);background:#fff}
+textarea:focus{outline:none;border-color:var(--green)}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed #b9c4b2;border-radius:14px;padding:12px;background:#fff;margin-bottom:12px}
+.thumb{width:64px;height:64px;border-radius:12px;background:#dfe5da;flex:none;overflow:hidden;display:grid;place-items:center;color:#7d8778}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0;padding-top:0}
+.li:last-child{padding-bottom:0}
+.pr{font-weight:700;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:700 16px "Open Sans"}
+.step{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;align-items:flex-start}
+.step:first-of-type{border-top:0}
+.step input{width:22px;height:22px;accent-color:var(--green);margin-top:2px;flex:none}
+.step.done span{color:var(--mut);text-decoration:line-through}
+.video{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(135deg,#1a3a22,#0a1a0f);display:grid;place-items:center;margin-bottom:12px;color:#fff}
+.video svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.play{position:relative;width:56px;height:56px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.video small{position:absolute;left:12px;bottom:10px;font-weight:600}
+.tier{display:flex;gap:12px;align-items:flex-start}
+.tier .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 13px "Open Sans";flex:none;background:#eef6e2;color:var(--deep)}
+.tier.off .n{background:var(--green);color:#fff}
+.msg{max-width:80%;padding:10px 12px;border-radius:16px;margin-bottom:8px;font-size:14px;background:#fff}
+.msg.me{margin-left:auto;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.msg.them{border-bottom-left-radius:4px}
+.cin{display:flex;gap:8px;padding:10px 18px 14px;background:var(--soft);flex:none}
+.cin input{flex:1;font:16px "Open Sans";border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.map{position:relative;height:220px;border-radius:18px;overflow:hidden;margin-bottom:12px;background:#e7ede1}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{cursor:pointer}
+.big{font:800 34px/1 "Open Sans";letter-spacing:-.02em}
+.toast{position:absolute;left:18px;right:18px;bottom:92px;background:#111;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px "Open Sans";display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none}
+.toast.on{transform:none;opacity:1}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid #dfe7d6;border-top-color:var(--green);animation:sp 1s linear infinite;margin:40px auto 16px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stars{display:flex;gap:6px}
+.stars button{border:0;background:none;cursor:pointer;padding:4px;color:#c9cfc4}
+.stars button.on{color:var(--lime)}
+.sample{font-size:12px;color:#8a9086;text-align:center;margin-top:6px}
+/* presenter panel */
+.pp{padding-top:8px}
+.pp h2{margin:8px 0 10px;font:800 italic clamp(26px,3vw,36px)/1.08 "Open Sans";letter-spacing:-.01em;color:#fff}
+.pp .why{font-size:17px;color:#d6ddd1;max-width:58ch;margin:0 0 18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font:700 13px "Open Sans";padding:6px 14px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,8px 50%);padding-left:16px;padding-right:18px}
+.t-d{background:var(--lime);color:#0b1a05}.t-b{background:var(--green);color:#fff}.t-s{background:#fff;color:#000}
+.flow{margin-top:26px;border-top:1px solid #2a2f28;padding-top:18px}
+.flow h4{margin:0 0 10px;font-size:14px;color:#9aa596;font-weight:600}
+.jump{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.jump button{text-align:left;border:1px solid #2c312a;background:#121511;color:#e7ece3;font:600 14px "Open Sans";border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px;display:flex;gap:8px;align-items:center}
+.jump button[aria-current=true]{border-color:var(--lime);background:#16200f}
+.jump i{width:8px;height:8px;border-radius:50%;flex:none}
+.kpi{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi div{background:#121511;border:1px solid #2c312a;border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:22px;color:#fff}
+.kpi span{font-size:13px;color:#9aa596}
+/* HQ */
+.hq{background:#f6f7f4;color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.hq h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.1;letter-spacing:-.01em}
+.hqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.hqg .card{margin:0}
+.hqg .big{font-size:30px;color:var(--deep)}
+.ch{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.ch .bar{height:16px;border-radius:5px}
+.ch .bar span{border-radius:5px}
+.ch em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.fleet{position:relative;height:72px;margin:18px 12px 6px}
+.fleet .ax{position:absolute;left:0;right:0;top:30px;height:4px;background:#dde2d8;border-radius:4px}
+.fleet .mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:12px;font-weight:700;white-space:nowrap}
+.fleet .mk::after{content:"";display:block;width:14px;height:14px;border-radius:50%;margin:4px auto 0;border:3px solid #fff;box-shadow:0 0 0 1px #ccd;background:var(--green)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;margin:0 auto}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.phone{width:100%;height:760px;border-radius:0;padding:0;box-shadow:none;background:none}.scr{border-radius:22px}.ch{grid-template-columns:96px minmax(0,1fr) 44px}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top">
+    <div>
+      <h1>VeloNorth companion app</h1>
+      <p>Clickable demo · one app across Discover, Buy and Support</p>
+    </div>
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-app" aria-pressed="true">Rider app</button>
+      <button id="v-hq" aria-pressed="false">VeloNorth HQ</button>
+    </div>
+  </div>
+  <div id="left">
+    <div class="phone"><div class="scr" id="scr"></div></div>
+  </div>
+  <aside class="pp" id="pp" aria-live="polite"></aside>
+</div>
+<script>
+{
+const S={v:'app',scr:'home',hist:[],pts:1240,km:1486,student:true,issue:'Brakes',desc:'Rear brake squeaks and feels soft when I pull the lever.',photo:null,cart:{},redeem:false,steps:[false,false,false,false,false],rating:0,chat:[],shopTab:'bike',shop:null,care:false,strava:true,lastOrder:null};
+const I={
+bike:'<svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="5.5"/><circle cx="27" cy="15" r="5.5"/><path d="M7 15l6-9h9l5 9M13 6l4 9h-10M20 3h4M16 6l-1-3h-3"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 1.3-1.3a4 4 0 0 0-5-5L3 10l3-3 1.3 1.3a4 4 0 0 0 5-5z"/></svg>',
+bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg>',
+gar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-7h6l2 7M10 9l2 7"/></svg>',
+pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+cam:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+vid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>',
+van:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg>'
+};
+const P={
+pads:{n:'Rear brake pad set',d:'Fits your Fold 7 · 2 pads',p:14.9,k:'part'},
+hex:{n:'4 mm hex key',d:'Tool for this repair',p:6.5,k:'part'},
+tube:{n:'Inner tube 16"',d:'Fits your Fold 7',p:8.9,k:'part'},
+chain:{n:'Chain care kit',d:'Cleaner, lube, brush',p:17.5,k:'part'},
+hinge:{n:'Hinge clamp service kit',d:'Fits your Fold 7',p:22,k:'part'},
+ess:{n:'Student Essentials',d:'Helmet, lock and lights',p:89,was:109,k:'bundle'},
+urb:{n:'Urban Commuter',d:'Waterproof bag, phone holder, carry strap',p:99,was:121,k:'bundle'},
+bag:{n:'Fold carry bag',d:'Take it on the train',p:39,k:'acc'},
+light:{n:'USB light set',d:'Front and rear',p:29,k:'acc'},
+grip:{n:'Colour grips',d:'Lime, black or forest',p:15,k:'acc'}
+};
+const SHOPS=[
+{n:'Station Bike Point',a:'Gent-Sint-Pieters station',d:'0.4 km',r:['Test ride','Parts','Certified repair'],x:58,y:68},
+{n:'Fietsatelier Noord',a:'Dampoort',d:'1.8 km',r:['Certified repair','Parts'],x:74,y:26},
+{n:'Campus Cycle Corner',a:'Ufo campus',d:'0.9 km',r:['Test ride','Parts'],x:36,y:52}
+];
+const STEPS=['Shift to the smallest gear and stand the bike up, unfolded.','Use the 4 mm hex key to remove the pad retaining bolt.','Slide out the worn pads and compare them with the new ones.','Fit the new pads and tighten the bolt until snug.','Squeeze the lever 10 times and test at walking speed.'];
+const SCR={
+home:{t:'Home',p:['d','b','s'],w:'The app is registered at purchase, so VeloNorth keeps a relationship after the sale. Mileage-based alerts bring the rider back before a small issue becomes a technician visit.'},
+mechanic:{t:'Virtual Mechanic',p:['s'],w:'The heart of the app. Every issue solved here avoids a technician visit, and the business case only works if the fleet can shrink to 31 technicians or fewer.'},
+analyzing:{t:'Diagnosing',p:['s'],w:'Photo plus model plus a short description gives a likely fault, a confidence level and the matching guide.'},
+result:{t:'Diagnosis and Solution Kit',p:['s','b'],w:'Diagnosis turns straight into a one-click Solution Kit. This is what drives the expected spare-parts contribution, and only about €30k a year is needed to pay back within five years.'},
+guide:{t:'Step-by-step repair',p:['s','d'],w:'Short, model-specific steps and video. Completing a repair earns VeloPoints, building the “Be your own bike mechanic” habit.'},
+done:{t:'Repair done',p:['s'],w:'A rating after every fix feeds satisfaction tracking and flags recurring faults back to product design.'},
+help:{t:'Tiered support',p:['s'],w:'Each issue goes to the cheapest channel that can solve it: self-repair, chat, video call, partner shop, and only then a mobile technician.'},
+chat:{t:'Chat with a mechanic',p:['s'],w:'Remote triage decides whether a visit is really needed before one is booked.'},
+map:{t:'Partner shops',p:['d','b','s'],w:'One network, three roles: test rides, accessories and parts, certified repairs. The sale stays on the webshop, so VeloNorth keeps the customer data.'},
+shop:{t:'Shop',p:['b'],w:'Parts recommended for the rider’s own model, plus bundles and accessories. More revenue per customer after the first bike.'},
+cart:{t:'Cart and checkout',p:['b'],w:'Verified student pricing, VeloPoints redemption and free shipping on repair kits.'},
+order:{t:'Order confirmed',p:['b'],w:'Every purchase earns points, which pull the rider back into the app.'},
+points:{t:'VeloPoints and referrals',p:['d','b'],w:'Referral codes for riders and campus ambassadors turn satisfied riders into the 18–30 acquisition channel.'},
+garage:{t:'My Garage',p:['b','s'],w:'Bike profile, service history, Strava mileage and the Care Plan: after-sales becomes recurring revenue.'}
+};
+const TAG={d:['t-d','Marketing | Discover'],b:['t-b','Commerce | Buy'],s:['t-s','Service | Support']};
+const JUMP=['home','mechanic','result','guide','help','map','shop','cart','points','garage'];
+const eur=v=>'€'+v.toFixed(2).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let toastT;
+function go(s,noHist){if(!noHist&&S.scr!==s)S.hist.push(S.scr);S.scr=s;render();const b=document.querySelector('#scr .body');if(b)b.scrollTop=0}
+function back(){S.scr=S.hist.pop()||'home';render()}
+function toast(m){const t=$('toast');if(!t)return;t.innerHTML=I.check+'<span>'+esc(m)+'</span>';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function add(k,q=1){S.cart[k]=(S.cart[k]||0)+q;if(S.cart[k]<=0)delete S.cart[k]}
+const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
+function hd(t,right=''){return `<div class="hd"><div class="row"><button class="back" data-a="back" aria-label="Back">${I.back}</button><h2>${t}</h2></div>${right}</div>`}
+function item(k,btn=true){const p=P[k];return `<div class="li"><div class="ic">${p.k==='part'?I.wrench:I.bag}</div><div style="flex:1"><h3 style="font-size:14px;margin:0">${p.n}</h3><div class="m">${p.d}</div></div><div style="text-align:right"><div class="pr">${eur(p.p)}</div>${p.was?`<div class="m" style="text-decoration:line-through">${eur(p.was)}</div>`:''}${btn?`<button class="btn sm gh" style="margin-top:4px" data-a="add" data-k="${k}" aria-label="Add ${p.n}">Add</button>`:''}</div></div>`}
+const V={
+home:()=>`<div class="hd"><div class="logo">${I.bike}VeloNorth</div><span class="pill">${I.star.replace('<svg','<svg width="12" height="12"')} ${S.pts.toLocaleString('en')} pts</span></div>
+<p style="margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.2">Hi Lena, ready to ride?</p>
+<div class="card dark"><div class="row sp"><div><div class="m">My bike</div><h3 style="font-size:18px">VeloNorth Fold 7 · Forest</h3></div><div style="width:58px;height:38px;color:var(--lime)">${I.bike}</div></div>
+<div class="row sp" style="margin:12px 0 6px"><span class="m">${S.km.toLocaleString('en')} km ridden</span><span class="m">brake check at 1,500 km</span></div><div class="bar"><span style="width:${Math.min(100,S.km/1500*100)}%"></span></div>
+<div class="row" style="margin-top:12px;gap:8px"><span class="pill w">Due soon</span><span style="font-size:14px">Rear brake check in ${Math.max(0,1500-S.km)} km</span></div>
+<button class="btn lime" style="margin-top:12px" data-a="go" data-s="mechanic">Check it with Virtual Mechanic</button></div>
+<div class="tiles">
+<button class="tile" data-a="go" data-s="mechanic"><span class="ic">${I.wrench}</span><span><b>Virtual Mechanic</b><br><span class="m">Diagnose with a photo</span></span></button>
+<button class="tile" data-a="go" data-s="shop"><span class="ic">${I.bag}</span><span><b>Parts and gear</b><br><span class="m">Picked for your bike</span></span></button>
+<button class="tile" data-a="go" data-s="map"><span class="ic">${I.pin}</span><span><b>Partner shops</b><br><span class="m">Repairs and test rides</span></span></button>
+<button class="tile" data-a="go" data-s="points"><span class="ic">${I.gift}</span><span><b>Invite friends</b><br><span class="m">Earn 500 pts each</span></span></button></div>
+<div class="card"><div class="row sp"><div><span class="pill">Student price</span><h3 style="margin-top:6px">Student Essentials bundle</h3><div class="m">Helmet, lock and lights</div></div><div style="text-align:right"><div class="pr">${eur(89)}</div><div class="m" style="text-decoration:line-through">${eur(109)}</div></div></div><button class="btn gh" style="margin-top:10px" data-a="add" data-k="ess">Add to cart</button></div>
+<div class="card"><div class="m">VeloNorth City Tour · this Saturday</div><h3>Free test rides at Gent-Sint-Pieters</h3><div class="m" style="margin-bottom:10px">Bring a friend who hasn't tried folding yet.</div><button class="btn gh" data-a="tour">${S.tour?'You’re on the list':'Reserve a test ride'}</button></div>
+<div class="sample">Sample rider data for the demo</div>`,
+mechanic:()=>`${hd('Virtual Mechanic')}
+<p class="m" style="margin:-6px 0 12px">Fold 7 · Forest · registered 14 Mar 2026</p>
+<label class="f">What’s the issue about?</label>
+<div class="chips">${['Brakes','Chain and gears','Tyres','Folding hinge','Lights','Something else'].map(c=>`<button class="chip" aria-pressed="${S.issue===c}" data-a="issue" data-v="${c}">${c}</button>`).join('')}</div>
+<label class="f">Add a photo</label>
+<div class="drop"><div class="thumb">${S.photo?`<img alt="Your photo" src="${S.photo}">`:I.cam}</div><div style="flex:1"><div style="font-weight:600;font-size:14px">${S.photo?'Photo added':'Show us the problem'}</div><div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><label class="btn sm gh" for="ph" style="cursor:pointer">Upload</label><input id="ph" type="file" accept="image/*" hidden><button class="btn sm gh" data-a="sample">Use sample</button></div></div></div>
+<label class="f" for="desc">Describe it in a sentence</label>
+<textarea id="desc" rows="3">${esc(S.desc)}</textarea>
+<button class="btn" style="margin-top:14px" data-a="analyze">Diagnose</button>
+<div class="sample">Average diagnosis time: under 1 minute</div>`,
+analyzing:()=>`${hd('Virtual Mechanic')}<div class="spin" role="status" aria-label="Analysing"></div><p style="text-align:center;font-weight:700;margin:0">Checking your photo against Fold 7 faults…</p><p class="m" style="text-align:center">${esc(S.issue)} · ${esc(S.desc.slice(0,60))}</p>`,
+result:()=>`${hd('Diagnosis')}
+<div class="card"><div class="row sp"><span class="pill">87% match</span><span class="m">Fold 7 · rear brake</span></div><h3 style="font-size:20px;margin-top:8px">Worn rear brake pads</h3><p class="m" style="margin:4px 0 12px">Squeaking and a soft lever usually mean the pads are below 1.5 mm. Safe to fix yourself.</p>
+<div class="row" style="gap:18px"><div><div class="m">Difficulty</div><b>Easy</b></div><div><div class="m">Time</div><b>15 min</b></div><div><div class="m">Tool</div><b>4 mm hex key</b></div></div></div>
+<div class="card"><div class="row sp"><h3>Your Solution Kit</h3><span class="pill">Free shipping</span></div>${item('pads',false)}${item('hex',false)}
+<div class="row sp" style="margin:12px 0"><span class="m">Kit total · +21 VeloPoints</span><span class="pr">${eur(21.4)}</span></div>
+<button class="btn" data-a="kit">Add Solution Kit to cart</button></div>
+<button class="btn gh" style="margin-bottom:10px" data-a="go" data-s="guide">Open the repair guide</button>
+<button class="btn gh" data-a="go" data-s="help">Not sure? Get help</button>`,
+guide:()=>{const d=S.steps.filter(Boolean).length;return `${hd('Replace rear brake pads')}
+<div class="video"><svg class="bg" viewBox="0 0 320 180" aria-hidden="true"><circle cx="210" cy="100" r="64" fill="none" stroke="#2e5a36" stroke-width="10"/><circle cx="210" cy="100" r="8" fill="#2e5a36"/><path d="M150 60h50l20 28" stroke="#86BC25" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="186" y="44" width="34" height="14" rx="4" fill="#86BC25"/></svg><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0b1a05"><path d="M7 4l13 8-13 8z"/></svg></span><small>2:40 · Fold 7 video</small></div>
+<div class="row sp" style="margin-bottom:6px"><b>${d} of ${STEPS.length} steps</b><span class="m">+50 pts on completion</span></div><div class="bar" style="margin-bottom:12px"><span style="width:${d/STEPS.length*100}%"></span></div>
+<div class="card">${STEPS.map((s,i)=>`<label class="step ${S.steps[i]?'done':''}"><input type="checkbox" data-a="step" data-i="${i}" ${S.steps[i]?'checked':''}><span><b>Step ${i+1}.</b> ${s}</span></label>`).join('')}</div>
+<button class="btn" data-a="finish" ${d<STEPS.length?'disabled':''}>Mark repair as done</button>
+<button class="btn gh" style="margin-top:10px" data-a="go" data-s="help">Stuck? Get help</button>`},
+done:()=>`${hd('Nice work, Lena')}
+<div class="card dark" style="text-align:center;padding:24px"><div class="big" style="color:var(--lime)">+50</div><div style="font-weight:700;margin-top:4px">VeloPoints for fixing it yourself</div><div class="m">Balance ${S.pts.toLocaleString('en')} pts</div></div>
+<div class="card"><h3>How did the repair go?</h3><div class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button class="${n<=S.rating?'on':''}" data-a="rate" data-n="${n}" aria-label="${n} star${n>1?'s':''}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg></button>`).join('')}</div><p class="m" style="margin:8px 0 0">${S.rating?'Thanks. Your feedback goes straight to our product team.':'Your rating helps us spot recurring faults.'}</p></div>
+<div class="card"><h3>Saved to your service history</h3><div class="m">Rear brake pads replaced · self-repair · today</div></div>
+<button class="btn" data-a="home">Back to home</button>`,
+help:()=>`${hd('Get help')}
+<p class="m" style="margin:-6px 0 14px">We’ll get you riding again through the quickest route.</p>
+${[['Self-repair guide','Done: brake pads guide opened',I.wrench,null,true],['Chat with a mechanic','Typical reply in 5 minutes · free',I.chat,'chat'],['Video call','15-minute slot today · free',I.vid,'video'],['Partner repair shop','Nearest: Station Bike Point, 0.4 km',I.pin,'map'],['Mobile technician','For complex or structural repairs, after remote triage',I.van,'tech']].map((t,i)=>`<div class="card tier ${t[4]?'off':''}"><span class="n">${t[4]?I.check:i+1}</span><div style="flex:1"><h3>${t[0]}</h3><div class="m">${t[1]}</div>${t[3]?`<button class="btn sm ${i===4?'gh':''}" style="margin-top:10px" data-a="${t[3]==='chat'||t[3]==='map'?'go':'book'}" data-s="${t[3]}">${i===1?'Start chat':i===2?'Book a call':i===3?'See on map':'Request a visit'}</button>`:''}</div></div>`).join('')}`,
+chat:()=>`${hd('Mechanic chat','<span class="pill">Online</span>')}${S.chat.map(m=>`<div class="msg ${m[0]}">${esc(m[1])}</div>`).join('')}`,
+map:()=>`${hd('Partner shops')}
+<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 40 C20 30 35 55 55 45 S85 20 105 30" stroke="#b8d4e6" stroke-width="7" fill="none"/><path d="M10 -5 L30 105 M-5 75 L105 60 M70 -5 L60 105" stroke="#fff" stroke-width="3"/><path d="M-5 15 L105 10" stroke="#fff" stroke-width="2"/></svg>
+<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of partner shops near you">${SHOPS.map((s,i)=>`<g class="pin" data-a="shop" data-i="${i}"><circle cx="${s.x}" cy="${s.y}" r="${S.shop===i?6:4.5}" fill="${S.shop===i?'#26890D':'#0E5A2A'}" stroke="#fff" stroke-width="1.5"/></g>`).join('')}<circle cx="50" cy="60" r="3" fill="#86BC25" stroke="#fff" stroke-width="1.5"/></svg></div>
+${SHOPS.map((s,i)=>`<div class="card" style="${S.shop===i?'outline:2px solid var(--green)':''}"><div class="row sp"><h3>${s.n}</h3><span class="m" style="white-space:nowrap">${s.d}</span></div><div class="m" style="margin-bottom:8px">${s.a}</div><div class="chips" style="margin:0 0 10px">${s.r.map(r=>`<span class="pill">${r}</span>`).join('')}</div><div class="row" style="gap:8px"><button class="btn sm" data-a="bookshop" data-i="${i}">${s.r.includes('Certified repair')?'Book repair':'Book test ride'}</button><button class="btn sm gh" data-a="shop" data-i="${i}">Show on map</button></div></div>`).join('')}
+<div class="sample">Sample partner shops</div>`,
+shop:()=>{const tabs={bike:['For my bike',['pads','tube','chain','hinge','hex']],bundles:['Bundles',['ess','urb']],acc:['Accessories',['bag','light','grip']]};return `${hd('Shop',`<button class="btn sm" data-a="go" data-s="cart" aria-label="Cart, ${cnt()} items">${I.bag.replace('<svg','<svg width="18" height="18"')} ${cnt()}</button>`)}
+<div class="chips">${Object.entries(tabs).map(([k,v])=>`<button class="chip" aria-pressed="${S.shopTab===k}" data-a="tab" data-v="${k}">${v[0]}</button>`).join('')}</div>
+${S.shopTab==='bike'?'<p class="m" style="margin:-4px 0 10px">Matched to your Fold 7 and your last diagnosis.</p>':''}
+<div class="card">${tabs[S.shopTab][1].map(k=>item(k)).join('')}</div>
+${S.student?'<div class="card dark"><div class="row sp"><div><h3>Student pricing on</h3><div class="m">Verified with your student card until Sep 2027</div></div><span class="pill">−15%</span></div></div>':''}
+<div class="sample">Sample prices</div>`},
+cart:()=>{const ks=Object.keys(S.cart);const sub=ks.reduce((a,k)=>a+P[k].p*S.cart[k],0);const disc=S.redeem?Math.min(10,sub):0;const tot=sub-disc;return `${hd('Cart')}
+${ks.length?`<div class="card">${ks.map(k=>`<div class="li"><div style="flex:1"><h3 style="font-size:14px;margin:0">${P[k].n}</h3><div class="m">${eur(P[k].p)} each</div></div><div class="qty"><button data-a="q" data-k="${k}" data-d="-1" aria-label="Fewer">−</button><b>${S.cart[k]}</b><button data-a="q" data-k="${k}" data-d="1" aria-label="More">+</button></div></div>`).join('')}</div>
+<div class="card"><label class="row sp" style="cursor:pointer"><span><b>Use 1,000 VeloPoints</b><br><span class="m">Save €10 on this order</span></span><input type="checkbox" data-a="redeem" ${S.redeem?'checked':''} ${S.pts<1000?'disabled':''} style="width:24px;height:24px;accent-color:var(--green)"></label></div>
+<div class="card"><div class="row sp"><span class="m">Subtotal</span><span>${eur(sub)}</span></div>${disc?`<div class="row sp"><span class="m">VeloPoints</span><span>−${eur(disc)}</span></div>`:''}<div class="row sp"><span class="m">Shipping</span><span>Free · next day</span></div><div class="row sp" style="margin-top:8px"><b>Total</b><b style="font-size:20px">${eur(tot)}</b></div><div class="m">You’ll earn ${Math.floor(tot)} VeloPoints</div></div>
+<button class="btn" data-a="checkout">Pay ${eur(tot)}</button>`:`<div class="card" style="text-align:center"><h3>Your cart is empty</h3><p class="m">Parts for your Fold 7 are one tap away.</p><button class="btn" data-a="go" data-s="shop">Go to shop</button></div>`}`},
+order:()=>`${hd('Order confirmed')}<div class="card dark" style="text-align:center;padding:24px"><div style="color:var(--lime);display:grid;place-items:center">${I.check.replace(/16/g,'40')}</div><h3 style="font-size:20px;margin-top:8px">Arriving tomorrow</h3><div class="m">Order ${S.lastOrder.id} · ${eur(S.lastOrder.tot)}</div><div style="margin-top:10px;font-weight:700;color:var(--lime)">+${S.lastOrder.pts} VeloPoints</div></div>
+<div class="card"><h3>While you wait</h3><div class="m" style="margin-bottom:10px">The repair guide is saved in your garage, ready when the parts arrive.</div><button class="btn gh" data-a="go" data-s="guide">Preview the guide</button></div><button class="btn" data-a="home">Back to home</button>`,
+points:()=>`${hd('VeloPoints')}
+<div class="card dark"><div class="m">Your balance</div><div class="big" style="color:var(--lime)">${S.pts.toLocaleString('en')}</div><div class="row sp" style="margin:10px 0 6px"><span class="m">Silver rider</span><span class="m">${Math.max(0,2000-S.pts)} pts to Gold</span></div><div class="bar"><span style="width:${Math.min(100,S.pts/2000*100)}%"></span></div></div>
+<div class="card"><h3>Invite friends, both get 500 pts</h3><div class="row" style="gap:8px;margin-top:8px"><div style="flex:1;border:1.5px dashed #b9c4b2;border-radius:12px;padding:10px 12px;font:700 16px 'Open Sans';letter-spacing:.04em">LENA-GENT-25</div><button class="btn sm" data-a="copy">Copy</button></div><div class="m" style="margin-top:8px">3 friends joined · 1 pending</div></div>
+<div class="card"><h3>Ways to earn</h3>${[['Buy a part or accessory','1 pt per €1'],['Finish a self-repair','+50'],['Refer a friend','+500'],['Post a #FoldAndGo ride','+100']].map(r=>`<div class="li"><span style="flex:1">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+<div class="card"><h3>Rewards</h3>${[['€10 off parts',1000],['Free carry bag',2500],['€100 off your next bike',5000]].map(r=>`<div class="li"><span style="flex:1">${r[0]}</span><span class="pill ${S.pts>=r[1]?'':'w'}">${r[1].toLocaleString('en')} pts</span></div>`).join('')}</div>`,
+garage:()=>`${hd('My Garage')}
+<div class="card dark"><div class="row sp"><div><h3 style="font-size:18px">Fold 7 · Forest</h3><div class="m">Serial VN7-24-0193 · warranty to Mar 2028</div></div><div style="width:58px;height:38px;color:var(--lime)">${I.bike}</div></div>
+<div class="row" style="gap:20px;margin-top:12px"><div><div class="m">Ridden</div><b>${S.km.toLocaleString('en')} km</b></div><div><div class="m">CO₂ saved</div><b>${Math.round(S.km*0.12)} kg</b></div><div><div class="m">Train + bike trips</div><b>214</b></div></div></div>
+<div class="card"><div class="row sp"><div><h3>Strava</h3><div class="m">Mileage syncs automatically</div></div><input type="checkbox" data-a="strava" ${S.strava?'checked':''} aria-label="Strava sync" style="width:24px;height:24px;accent-color:var(--green)"></div></div>
+<div class="card"><div class="row sp"><h3>Care Plan</h3><span class="pill ${S.care?'':'w'}">${S.care?'Active':'Not active'}</span></div><div class="m" style="margin-bottom:10px">Yearly check-up at a partner shop, priority video support and 20% off parts. €59 a year.</div><button class="btn ${S.care?'gh':''}" data-a="care">${S.care?'Manage plan':'Start Care Plan'}</button></div>
+<div class="card"><h3>Service history</h3>${[[S.steps.every(Boolean)?'Rear brake pads · self-repair':'Rear brake check due','Today'],['Tyre puncture · Station Bike Point','Aug 2026'],['Gear tune · video call','May 2026'],['Bike registered','Mar 2026']].map(r=>`<div class="li"><span style="flex:1">${r[0]}</span><span class="m">${r[1]}</span></div>`).join('')}</div>`
+};
+function nav(){const it=[['home','Home',I.home],['mechanic','Mechanic',I.wrench],['shop','Shop',I.bag],['points','Points',I.star],['garage','Garage',I.gar]];const grp={analyzing:'mechanic',result:'mechanic',guide:'mechanic',done:'mechanic',help:'mechanic',chat:'mechanic',cart:'shop',order:'shop',map:'home'};const cur=grp[S.scr]||S.scr;return `<nav class="nav" aria-label="App">${it.map(n=>`<button data-a="nav" data-s="${n[0]}" ${cur===n[0]?'aria-current="page"':''}>${n[2]}${n[1]}</button>`).join('')}</nav>`}
+function render(){
+  if(S.v==='hq'){$('left').innerHTML=hq();$('pp').innerHTML=ppHQ();return}
+  if(!$('scr')){$('left').innerHTML='<div class="phone"><div class="scr" id="scr"></div></div>'}
+  const chatIn=S.scr==='chat'?`<form class="cin" id="cf"><input id="ci" placeholder="Type a message" aria-label="Message" autocomplete="off"><button class="btn sm" type="submit">Send</button></form>`:'';
+  $('scr').innerHTML=`<div class="sb"><span>9:41</span><i aria-hidden="true"></i></div><div class="body">${V[S.scr]()}</div>${chatIn}${nav()}<div class="toast" id="toast" role="status"></div>`;
+  const m=SCR[S.scr];
+  $('pp').innerHTML=`<div class="tags">${m.p.map(k=>`<span class="tag ${TAG[k][0]}">${TAG[k][1]}</span>`).join('')}</div><h2>${m.t}</h2><p class="why">${m.w}</p>
+  <div class="flow"><h4>Jump to a screen</h4><div class="jump">${JUMP.map(k=>`<button data-a="jump" data-s="${k}" ${S.scr===k?'aria-current="true"':''}><i style="background:${SCR[k].p[0]==='d'?'var(--lime)':SCR[k].p[0]==='b'?'var(--green)':'#fff'}"></i>${SCR[k].t}</button>`).join('')}</div></div>
+  <div class="kpi"><div><b>€240k</b><span>net benefit a year</span></div><div><b>2.5 yrs</b><span>payback on €600k</span></div><div><b>≤ 31</b><span>technicians to break even in 5 years</span></div></div>`;
+}
+function ppHQ(){return `<div class="tags"><span class="tag t-s">Service | Support</span><span class="tag t-b">Commerce | Buy</span></div><h2>VeloNorth HQ</h2><p class="why">The same app feeds a management view. It tracks the one number the business case depends on, the share of issues solved without a technician, and shows when the fleet can safely shrink.</p><p class="why">Fault data per model goes back to product design, closing the feedback loop.</p>`}
+function hq(){const ch=[['Self-repair in app',41,'var(--lime)'],['Chat or video call',19,'#5fae3c'],['Partner shop',17,'var(--green)'],['Mobile technician',23,'#1d2b1a']];const f=[['Rear brake pads',31],['Chain wear',22],['Puncture',18],['Hinge clamp',9],['Lights',7]];
+return `<div class="hq"><div class="row sp" style="flex-wrap:wrap;gap:8px"><h2>Service deflection, last 30 days</h2><span class="pill w">Demo data</span></div>
+<div class="hqg"><div class="card"><div class="m">Solved without a technician</div><div class="big">77%</div><div class="m">about 25% needed to run with 30 technicians</div></div><div class="card"><div class="m">Active app riders</div><div class="big">6,420</div><div class="m">68% of registered bikes</div></div><div class="card"><div class="m">Solution Kits sold</div><div class="big">1,184</div><div class="m">avg. basket €27</div></div><div class="card"><div class="m">Service NPS</div><div class="big">+52</div><div class="m">after every repair</div></div></div>
+<div class="two"><div class="card" style="margin:0"><h3>Where issues were solved</h3>${ch.map(c=>`<div class="ch"><span>${c[0]}</span><div class="bar"><span style="width:${c[1]}%;background:${c[2]}"></span></div><em>${c[1]}%</em></div>`).join('')}
+<h3 style="margin-top:16px">Technician fleet</h3><div class="fleet"><div class="ax"></div>${[[30,'Target 30'],[40,'Today 40']].map(m=>`<div class="mk" style="left:${(m[0]-28)/13*100}%">${m[1]}</div>`).join('')}<div style="position:absolute;top:44px;left:${3/13*100}%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#8a5a00;white-space:nowrap">Break-even 31</div></div>
+<div class="m">Fleet reduced in steps as deflection holds. Break-even for a 5-year payback is 31 technicians.</div></div>
+<div class="card" style="margin:0"><h3>Top faults · Fold 7</h3>${f.map(c=>`<div class="ch"><span>${c[0]}</span><div class="bar"><span style="width:${c[1]/31*100}%"></span></div><em>${c[1]}%</em></div>`).join('')}<p class="m" style="margin-top:12px">Rear brake pads lead faults for the third month. Flagged to product design for a longer-life pad.</p></div></div></div>`}
+function analyze(){S.desc=($('desc')||{}).value||S.desc;go('analyzing');setTimeout(()=>{if(S.scr==='analyzing'){S.hist.pop();S.scr='result';S.hist.push('mechanic');render()}},1600)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=b.dataset.s;
+  if(a==='step'||a==='redeem'||a==='strava')return;
+  if(a==='go')go(s);
+  else if(a==='nav'||a==='jump'){S.hist=s==='home'?[]:['home'];if(s==='result'&&!S.hist.includes('mechanic'))S.hist.push('mechanic');go(s,true)}
+  else if(a==='back')back();
+  else if(a==='home'){S.hist=[];go('home',true)}
+  else if(a==='issue'){S.issue=b.dataset.v;S.desc=$('desc').value;render()}
+  else if(a==='sample'){S.desc=$('desc').value;S.photo='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2b3a2c"/><circle cx="40" cy="36" r="22" fill="none" stroke="#9aa" stroke-width="5"/><rect x="14" y="22" width="18" height="8" rx="2" fill="#86BC25"/><rect x="16" y="31" width="14" height="4" fill="#c66"/></svg>');render()}
+  else if(a==='analyze')analyze();
+  else if(a==='kit'){add('pads');add('hex');render();toast('Solution Kit added to cart')}
+  else if(a==='add'){add(b.dataset.k);render();toast(P[b.dataset.k].n+' added')}
+  else if(a==='q'){add(b.dataset.k,+b.dataset.d);render()}
+  else if(a==='tab'){S.shopTab=b.dataset.v;render()}
+  else if(a==='checkout'){const ks=Object.keys(S.cart);const sub=ks.reduce((x,k)=>x+P[k].p*S.cart[k],0);const disc=S.redeem?Math.min(10,sub):0;const tot=sub-disc;const pts=Math.floor(tot);S.pts+=pts-(S.redeem?1000:0);S.lastOrder={id:'VN-'+(48210+Math.floor(Math.random()*900)),tot,pts};S.cart={};S.redeem=false;S.hist=['home'];go('order',true)}
+  else if(a==='finish'){S.pts+=50;S.km=1486;go('done')}
+  else if(a==='rate'){S.rating=+b.dataset.n;render()}
+  else if(a==='shop'){S.shop=+b.dataset.i;render()}
+  else if(a==='bookshop'){const sh=SHOPS[+b.dataset.i];toast((sh.r.includes('Certified repair')?'Repair':'Test ride')+' booked at '+sh.n)}
+  else if(a==='book')toast(s==='video'?'Video call booked for 16:30 today':'Request sent. A technician will confirm after triage.');
+  else if(a==='tour'){S.tour=true;render();toast('Test ride reserved for Saturday')}
+  else if(a==='care'){S.care=!S.care;render();toast(S.care?'Care Plan started':'Care Plan paused')}
+  else if(a==='copy'){try{navigator.clipboard.writeText('LENA-GENT-25').catch(()=>{})}catch(_){}toast('Referral code copied')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.a==='step'){S.steps[+t.dataset.i]=t.checked;render()}
+  else if(t.dataset.a==='redeem'){S.redeem=t.checked;render()}
+  else if(t.dataset.a==='strava'){S.strava=t.checked;toast(S.strava?'Strava sync on':'Strava sync off')}
+  else if(t.id==='ph'&&t.files[0]){S.desc=$('desc').value;const r=new FileReader();r.onload=()=>{S.photo=r.result;render()};r.readAsDataURL(t.files[0])}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='cf')return;e.preventDefault();const v=$('ci').value.trim();if(!v)return;S.chat.push(['me',v]);render();
+  setTimeout(()=>{S.chat.push(['them','Got it. If the lever still feels soft after new pads, the cable may need tension. Pop into Station Bike Point, no technician visit needed.']);if(S.scr==='chat')render();const b=document.querySelector('#scr .body');if(b)b.scrollTop=b.scrollHeight},900);
+});
+function setV(v){S.v=v;$('v-app').setAttribute('aria-pressed',v==='app');$('v-hq').setAttribute('aria-pressed',v==='hq');if(v==='app')$('left').innerHTML='';render()}
+$('v-app').addEventListener('click',()=>setV('app'));
+$('v-hq').addEventListener('click',()=>setV('hq'));
+S.chat=[['them','Hi Lena, I’m Joris, a VeloNorth mechanic. I can see your diagnosis: worn rear brake pads on a Fold 7.'],['me','I replaced them but the lever is still a bit soft.'],['them','Thanks. Can you send a photo of where the cable enters the caliper?']];
+render();
+}
+</script>
+</body>
+</html>
